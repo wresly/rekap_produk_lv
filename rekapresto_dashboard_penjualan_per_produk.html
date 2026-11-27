@@ -1,0 +1,2171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RekapResto — Dashboard Penjualan per Produk</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER & NAVIGASI ==================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+        <!-- Brand & Reset Button (Mobile) -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-lg font-extrabold text-slate-900 leading-tight tracking-tight">RekapResto</h1>
+              <p class="text-xs text-slate-500 font-medium">Dashboard Penjualan per Produk</p>
+            </div>
+          </div>
+
+          <!-- Tombol Reset (Mobile) -->
+          <button onclick="confirmClearAllData()"
+            class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors shrink-0">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            <span>Reset Data</span>
+          </button>
+        </div>
+
+        <!-- 3 Tab Navigasi Utama -->
+        <nav class="flex bg-slate-100 p-1 rounded-xl w-full lg:w-auto" aria-label="Navigasi Utama">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard"
+            class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+            <span>Dashboard & Rekap</span>
+          </button>
+
+          <button onclick="switchTab('input')" id="tab-input"
+            class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Input Sales</span>
+          </button>
+
+          <button onclick="switchTab('menu')" id="tab-menu"
+            class="flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Kelola Menu</span>
+          </button>
+        </nav>
+
+        <!-- Tombol Hapus Data Contoh / Reset (Desktop) -->
+        <button onclick="confirmClearAllData()"
+          class="hidden lg:inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-colors shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Hapus Data Contoh / Reset</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BANNER INFO DATA CONTOH ==================== -->
+  <div id="sampleBanner" class="bg-emerald-50 border-b border-emerald-200 hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-emerald-900">
+        <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Saat ini menampilkan <strong>data contoh</strong> agar Anda mudah mencoba fitur dashboard & input nota.</span>
+      </div>
+      <button onclick="confirmClearAllData()"
+        class="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg transition-colors shrink-0">
+        Hapus Data Contoh
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ================================================================= -->
+    <!-- TAB 1: DASHBOARD & REKAP PENJUALAN                                -->
+    <!-- ================================================================= -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- Filter Periode & Aksi Cepat -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Periode Laporan</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setPeriod('today')" data-period="today" class="period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all">Hari Ini</button>
+              <button onclick="setPeriod('7days')" data-period="7days" class="period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all">7 Hari Terakhir</button>
+              <button onclick="setPeriod('month')" data-period="month" class="period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all">Bulan Ini</button>
+              <button onclick="setPeriod('all')" data-period="all" class="period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all">Semua Data</button>
+              <button onclick="setPeriod('custom')" data-period="custom" class="period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all">Rentang Khusus</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="switchTab('input')"
+              class="px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Input Sales</span>
+            </button>
+            <button onclick="exportRecapCSV()"
+              class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export Rekap CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Rentang Tanggal Khusus -->
+        <div id="customDateRange" class="hidden mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-end gap-3">
+          <div>
+            <label for="filterStartDate" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Mulai</label>
+            <input type="date" id="filterStartDate" onchange="renderDashboard()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+          <div>
+            <label for="filterEndDate" class="block text-xs font-medium text-slate-600 mb-1">Tanggal Akhir</label>
+            <input type="date" id="filterEndDate" onchange="renderDashboard()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Kartu KPI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- KPI 1: Total Omzet -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Omzet</p>
+            <p id="kpiRevenue" class="text-2xl font-extrabold text-slate-900 mt-1.5">Rp 0</p>
+            <p id="kpiPeriodLabel" class="text-xs text-slate-500 mt-1">Hari Ini</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- KPI 2: Total Item Terjual -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Item Terjual</p>
+            <p id="kpiTotalQty" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</p>
+            <p class="text-xs text-slate-500 mt-1">Porsi / gelas terjual</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- KPI 3: Produk Terlaris -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between">
+          <div class="min-w-0 pr-2">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Produk Terlaris</p>
+            <p id="kpiTopProduct" class="text-lg font-bold text-slate-900 mt-1.5 truncate">-</p>
+            <p id="kpiTopProductSub" class="text-xs text-emerald-700 font-medium mt-1">Belum ada penjualan</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- KPI 4: Total Transaksi Input -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transaksi Input</p>
+            <p id="kpiTotalEntries" class="text-2xl font-extrabold text-slate-900 mt-1.5">0</p>
+            <p class="text-xs text-slate-500 mt-1">Catatan penjualan masuk</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafik Top 10 Produk Terlaris -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Top 10 Produk Terlaris</h2>
+            <p class="text-xs text-slate-500">Visualisasi performa produk pada periode yang dipilih</p>
+          </div>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+            <button onclick="setChartMetric('qty')" id="chartMetricQty"
+              class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all">Jumlah Terjual (Qty)</button>
+            <button onclick="setChartMetric('revenue')" id="chartMetricRevenue"
+              class="px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all">Total Omzet (Rp)</button>
+          </div>
+        </div>
+
+        <div id="chartEmptyState" class="hidden py-12 text-center text-slate-400">
+          <svg class="w-12 h-12 mx-auto mb-2 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+          <p class="text-sm font-medium text-slate-500">Belum ada data penjualan pada periode ini.</p>
+        </div>
+
+        <div id="chartWrapper" class="relative h-72 sm:h-80 w-full">
+          <canvas id="topProductsChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabel Rekap Penjualan per Produk -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Tabel Rekap per Produk</h2>
+            <p class="text-xs text-slate-500">Rincian produk terjual, total omzet, dan persentase kontribusi</p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <!-- Pencarian -->
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="text" id="recapSearch" oninput="renderDashboard()" placeholder="Cari produk..."
+                class="w-full sm:w-56 pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+
+            <!-- Pengurutan -->
+            <select id="recapSort" onchange="renderDashboard()"
+              class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-medium text-slate-700">
+              <option value="revenue_desc">Urutkan: Omzet Tertinggi</option>
+              <option value="qty_desc">Urutkan: Qty Terbanyak</option>
+              <option value="name_asc">Urutkan: Nama (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3.5 px-5">Produk</th>
+                <th class="py-3.5 px-4">Kategori</th>
+                <th class="py-3.5 px-4 text-right">Harga Satuan</th>
+                <th class="py-3.5 px-4 text-right">Terjual (Qty)</th>
+                <th class="py-3.5 px-4 text-right">Total Omzet</th>
+                <th class="py-3.5 px-5 w-44">Kontribusi (%)</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="recapTableFoot" class="bg-slate-50 border-t border-slate-200 font-bold text-slate-900 text-sm hidden">
+              <tr>
+                <td colspan="3" class="py-3.5 px-5 text-right">Total Keseluruhan</td>
+                <td id="footTotalQty" class="py-3.5 px-4 text-right">0</td>
+                <td id="footTotalRevenue" class="py-3.5 px-4 text-right text-emerald-700">Rp 0</td>
+                <td class="py-3.5 px-5">100%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 2: INPUT SALES (REKAP NOTA MANUAL)                            -->
+    <!-- ================================================================= -->
+    <section id="view-input" class="hidden space-y-6 pb-20">
+      <!-- Bar Atas: Tanggal Penjualan & Toggle Mode Input -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <label for="salesDateInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Tanggal Penjualan</label>
+          <input type="date" id="salesDateInput" onchange="renderRecentSales()"
+            class="px-3.5 py-2 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-slate-50" />
+        </div>
+
+        <div>
+          <span class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Mode Input Penjualan</span>
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+            <button onclick="setInputMode('quick')" id="modeBtnQuick"
+              class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all">
+              ⚡ Input Cepat (Quick Tap)
+            </button>
+            <button onclick="setInputMode('form')" id="modeBtnForm"
+              class="flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all">
+              📝 Input Form / Nota
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Area Kiri (2 Kolom): Input Cepat atau Form -->
+        <div class="lg:col-span-2 space-y-4">
+
+          <!-- MODE A: QUICK TAP / TALLY -->
+          <div id="quickModeContainer" class="space-y-4">
+            <!-- Filter Kategori & Pencarian -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row gap-3 justify-between">
+              <div class="flex flex-wrap gap-1.5" id="quickCategoryFilters">
+                <button onclick="setQuickCategory('Semua')" data-cat="Semua" class="quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all">Semua</button>
+                <button onclick="setQuickCategory('Makanan')" data-cat="Makanan" class="quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all">Makanan</button>
+                <button onclick="setQuickCategory('Minuman')" data-cat="Minuman" class="quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all">Minuman</button>
+                <button onclick="setQuickCategory('Lainnya')" data-cat="Lainnya" class="quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all">Lainnya</button>
+              </div>
+              <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="quickSearchInput" oninput="renderQuickTapGrid()" placeholder="Cari menu..."
+                  class="w-full sm:w-52 pl-9 pr-3 py-1.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <!-- Grid Kartu Menu -->
+            <div id="quickTapGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- MODE B: FORM INPUT -->
+          <div id="formModeContainer" class="hidden bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+            <h2 class="text-base font-bold text-slate-900 mb-1">Input Penjualan via Form</h2>
+            <p class="text-xs text-slate-500 mb-5">Cocok untuk mencatat per nomor nota atau menambahkan catatan meja.</p>
+
+            <form id="manualSaleForm" onsubmit="handleFormSaleSubmit(event)" class="space-y-4">
+              <div>
+                <label for="formProductSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">Pilih Produk</label>
+                <select id="formProductSelect" required
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"></select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="formQtyInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Jumlah Terjual (Qty)</label>
+                  <input type="number" id="formQtyInput" min="1" value="1" required
+                    class="w-full px-3.5 py-2.5 text-sm font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                </div>
+                <div>
+                  <label for="formNoteInput" class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan / No. Nota (Opsional)</label>
+                  <input type="text" id="formNoteInput" placeholder="Contoh: Nota #14, Meja 3"
+                    class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                </div>
+              </div>
+
+              <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100">
+                <div>
+                  <span class="text-xs text-slate-500 block">Estimasi Subtotal</span>
+                  <span id="formSubtotalPreview" class="text-lg font-extrabold text-emerald-700">Rp 0</span>
+                </div>
+                <button type="submit"
+                  class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-xs transition-colors">
+                  + Tambah Penjualan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Sidebar Kanan: Riwayat Input pada Tanggal Terpilih -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Riwayat Input</h3>
+              <p id="recentDateLabel" class="text-xs text-slate-500">Tanggal terpilih</p>
+            </div>
+            <span id="recentCountBadge" class="px-2.5 py-1 text-xs font-bold bg-emerald-100 text-emerald-800 rounded-full">0</span>
+          </div>
+
+          <div id="recentSalesList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Bottom Bar untuk Mode Quick Tap -->
+      <div id="tallyStickyBar" class="fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur-sm border-t border-slate-700 text-white shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center justify-between sm:justify-start sm:gap-5">
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Item Terpilih</p>
+              <p id="tallyTotalItems" class="text-base sm:text-lg font-extrabold text-emerald-400">0 item</p>
+            </div>
+            <div class="h-8 w-px bg-slate-700 hidden sm:block"></div>
+            <div>
+              <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Estimasi Omzet</p>
+              <p id="tallyTotalRevenue" class="text-base sm:text-lg font-extrabold text-white">Rp 0</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button onclick="resetTally()" id="btnResetTally" disabled
+              class="px-4 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              Reset
+            </button>
+            <button onclick="saveTallySales()" id="btnSaveTally" disabled
+              class="flex-1 sm:flex-none px-6 py-2.5 text-xs sm:text-sm font-bold rounded-xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-sm transition-colors">
+              Simpan ke Rekap
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TAB 3: KELOLA MENU + IMPORT MENU VIA UPLOAD CSV                   -->
+    <!-- ================================================================= -->
+    <section id="view-menu" class="hidden space-y-6">
+
+      <!-- PANEL MENONJOL: IMPORT MENU VIA CSV -->
+      <div class="bg-white rounded-2xl border-2 border-emerald-200 shadow-xs overflow-hidden">
+        <div class="bg-emerald-50/70 px-5 py-4 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Import Menu via Upload CSV</h2>
+              <p class="text-xs text-slate-600">Masukkan puluhan menu sekaligus dari Excel atau Google Sheets dalam hitungan detik.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="downloadMenuTemplateCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-300 rounded-xl shadow-2xs transition-colors">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>Download Template CSV</span>
+            </button>
+            <button type="button" onclick="exportMenuCSV()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl shadow-2xs transition-colors">
+              <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span>Export Menu CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <!-- Area Drag & Drop -->
+          <div id="csvDropZone"
+            onclick="document.getElementById('csvFileInput').click()"
+            class="border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/40 rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition-all">
+            <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv,text/plain" class="hidden" onchange="handleCSVFileSelected(event)" />
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-emerald-600 mx-auto flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-slate-800">Seret & lepas file CSV di sini, atau klik untuk memilih file</p>
+            <p class="text-xs text-slate-500 mt-1">
+              Mendukung file <code>.csv</code> atau <code>.txt</code> (pemisah koma <code>,</code> maupun titik koma <code>;</code> dari Excel Indonesia). Format harga seperti <code>Rp 25.000</code> dibersihkan otomatis.
+            </p>
+          </div>
+
+          <!-- Panel Preview Sebelum Simpan (Tampil setelah file dipilih) -->
+          <div id="csvPreviewSection" class="hidden space-y-4 pt-2 border-t border-slate-200">
+            <!-- Ringkasan File & Statistik -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <div>
+                <p class="text-xs text-slate-500">File terpilih:</p>
+                <p id="csvFileName" class="text-sm font-bold text-slate-900">-</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <span id="csvCountValid" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 Valid</span>
+                <span id="csvCountDuplicate" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">0 Duplikat</span>
+                <span id="csvCountError" class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800">0 Error</span>
+              </div>
+            </div>
+
+            <!-- Opsi Penanganan Duplikat -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Penanganan Menu Duplikat (Nama Sama)</p>
+                <div class="flex flex-col sm:flex-row gap-3 text-sm">
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="csvDuplicateMode" value="skip" checked onchange="updateCSVImportButton()"
+                      class="text-emerald-600 focus:ring-emerald-500" />
+                    <span class="font-medium text-slate-700">Lewati menu yang sudah ada</span>
+                  </label>
+                  <label class="inline-flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="csvDuplicateMode" value="update" onchange="updateCSVImportButton()"
+                      class="text-emerald-600 focus:ring-emerald-500" />
+                    <span class="font-medium text-slate-700">Update harga & kategori menu yang ada</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="cancelCSVPreview()"
+                  class="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                  Batal
+                </button>
+                <button type="button" id="btnConfirmCSVImport" onclick="executeCSVImport()"
+                  class="px-5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-xs transition-colors">
+                  Import 0 Menu
+                </button>
+              </div>
+            </div>
+
+            <!-- Tabel Preview CSV -->
+            <div class="overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-2.5 px-4 w-12">Baris</th>
+                    <th class="py-2.5 px-4">Nama Menu</th>
+                    <th class="py-2.5 px-4">Kategori</th>
+                    <th class="py-2.5 px-4 text-right">Harga</th>
+                    <th class="py-2.5 px-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="csvPreviewTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM SATUAN + DAFTAR MENU SAAT INI -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Form Tambah / Edit Menu Satuan -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="menuFormTitle" class="text-base font-bold text-slate-900">Tambah Menu Satuan</h2>
+            <button type="button" id="btnCancelEdit" onclick="resetMenuForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
+              Batal Edit
+            </button>
+          </div>
+
+          <form id="menuForm" onsubmit="handleMenuFormSubmit(event)" class="space-y-4">
+            <input type="hidden" id="menuIdInput" />
+
+            <div>
+              <label for="menuNameInput" class="block text-sm font-semibold text-slate-700 mb-1">Nama Produk</label>
+              <input type="text" id="menuNameInput" required placeholder="Contoh: Nasi Goreng Spesial"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+
+            <div>
+              <label for="menuCategoryInput" class="block text-sm font-semibold text-slate-700 mb-1">Kategori</label>
+              <select id="menuCategoryInput" required
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                <option value="Makanan">Makanan</option>
+                <option value="Minuman">Minuman</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="menuPriceInput" class="block text-sm font-semibold text-slate-700 mb-1">Harga Satuan (Rp)</label>
+              <input type="number" id="menuPriceInput" min="0" step="500" required placeholder="Contoh: 25000"
+                class="w-full px-3.5 py-2.5 text-sm font-semibold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+            </div>
+
+            <button type="submit" id="btnSubmitMenu"
+              class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-xs transition-colors">
+              Simpan Produk
+            </button>
+          </form>
+        </div>
+
+        <!-- Tabel Daftar Menu Saat Ini -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Daftar Menu Restoran</h2>
+              <p id="menuCountLabel" class="text-xs text-slate-500">0 produk terdaftar</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="menuFilterCategory" onchange="renderMenuTable()"
+                class="px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-medium text-slate-700">
+                <option value="Semua">Semua Kategori</option>
+                <option value="Makanan">Makanan</option>
+                <option value="Minuman">Minuman</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+              <div class="relative">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" id="menuSearchInput" oninput="renderMenuTable()" placeholder="Cari menu..."
+                  class="w-full sm:w-48 pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-5">Nama Produk</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4 text-right">Harga Satuan</th>
+                  <th class="py-3 px-5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="menuTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-slate-200 bg-white py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>RekapResto — Data tersimpan otomatis secara lokal di browser Anda (localStorage).</span>
+      <span>Format Mata Uang: Rupiah (Rp)</span>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL KONFIRMASI KUSTOM ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="confirmModalTitle" class="text-lg font-bold text-slate-900">Konfirmasi</h3>
+      <p id="confirmModalMessage" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button onclick="closeConfirmModal()"
+          class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+          Batal
+        </button>
+        <button id="confirmModalActionBtn"
+          class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition-colors">
+          Ya, Lanjutkan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APLIKASI ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE & KONFIGURASI PENYIMPANAN (localStorage)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PRODUCTS: 'rekapresto_products_v2',
+      SALES: 'rekapresto_sales_v2',
+      IS_SAMPLE: 'rekapresto_is_sample_v2'
+    };
+
+    let products = [];
+    let sales = [];
+    let isSampleData = false;
+
+    // UI State
+    let activeTab = 'dashboard';
+    let activePeriod = 'today';     // 'today' | '7days' | 'month' | 'all' | 'custom'
+    let chartMetric = 'qty';        // 'qty' | 'revenue'
+    let activeInputMode = 'quick';  // 'quick' | 'form'
+    let quickCategory = 'Semua';
+    let pendingTally = {};          // { [productId]: qty }
+    let chartInstance = null;
+    let confirmCallback = null;
+
+    // State Preview Import CSV
+    let csvParsedRows = [];         // Array of { rowNumber, name, category, price, status, reason, existingProductId }
+
+    // =========================================================================
+    // 2. FUNGSI HELPER (Tanggal, Rupiah, Escape HTML, Toast, Modal)
+    // =========================================================================
+
+    function getLocalDateISO(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatRp(amount) {
+      const num = Math.round(Number(amount) || 0);
+      return 'Rp ' + num.toLocaleString('id-ID');
+    }
+
+    function formatDateIndo(isoDate) {
+      if (!isoDate) return '-';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return dateObj.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    function generateId(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    function getCategoryBadge(category) {
+      const styles = {
+        'Makanan': 'bg-emerald-100 text-emerald-800',
+        'Minuman': 'bg-sky-100 text-sky-800',
+        'Lainnya': 'bg-slate-100 text-slate-700'
+      };
+      const cls = styles[category] || 'bg-slate-100 text-slate-700';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${cls}">${escapeHtml(category)}</span>`;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+          ? 'bg-slate-800 text-white'
+          : 'bg-emerald-600 text-white';
+
+      toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function openConfirmModal(title, message, onConfirm, actionText = 'Ya, Lanjutkan') {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const btn = document.getElementById('confirmModalActionBtn');
+      btn.textContent = actionText;
+      confirmCallback = onConfirm;
+
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmModalActionBtn').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') {
+        confirmCallback();
+      }
+      closeConfirmModal();
+    });
+
+    // =========================================================================
+    // 3. DATA AWAL & PERSISTENCE (localStorage)
+    // =========================================================================
+
+    function getDefaultSampleProducts() {
+      return [
+        { id: 'prod_1', name: 'Nasi Goreng Spesial', category: 'Makanan', price: 25000 },
+        { id: 'prod_2', name: 'Ayam Bakar Madu', category: 'Makanan', price: 32000 },
+        { id: 'prod_3', name: 'Mie Goreng Jawa', category: 'Makanan', price: 22000 },
+        { id: 'prod_4', name: 'Soto Ayam Lamongan', category: 'Makanan', price: 20000 },
+        { id: 'prod_5', name: 'Es Teh Manis', category: 'Minuman', price: 6000 },
+        { id: 'prod_6', name: 'Es Jeruk Segar', category: 'Minuman', price: 8000 },
+        { id: 'prod_7', name: 'Kopi Susu Gula Aren', category: 'Minuman', price: 18000 },
+        { id: 'prod_8', name: 'Pisang Goreng Keju', category: 'Lainnya', price: 15000 }
+      ];
+    }
+
+    function getDefaultSampleSales(sampleProducts) {
+      const today = getLocalDateISO(0);
+      const yesterday = getLocalDateISO(-1);
+      const twoDaysAgo = getLocalDateISO(-2);
+
+      const makeSale = (prod, qty, date, note) => ({
+        id: generateId('sale'),
+        date,
+        productId: prod.id,
+        productName: prod.name,
+        category: prod.category,
+        unitPrice: prod.price,
+        qty,
+        total: prod.price * qty,
+        note: note || '',
+        createdAt: new Date().toISOString()
+      });
+
+      return [
+        makeSale(sampleProducts[0], 9, today, 'Rekap Siang'),
+        makeSale(sampleProducts[1], 6, today, 'Rekap Siang'),
+        makeSale(sampleProducts[2], 5, today, 'Nota #01-#08'),
+        makeSale(sampleProducts[4], 15, today, 'Rekap Siang'),
+        makeSale(sampleProducts[5], 8, today, 'Rekap Siang'),
+        makeSale(sampleProducts[6], 7, today, 'Nota #04'),
+        makeSale(sampleProducts[7], 4, today, 'Meja 3'),
+        makeSale(sampleProducts[0], 12, yesterday, 'Rekap Harian'),
+        makeSale(sampleProducts[1], 8, yesterday, 'Rekap Harian'),
+        makeSale(sampleProducts[3], 7, yesterday, 'Rekap Harian'),
+        makeSale(sampleProducts[4], 20, yesterday, 'Rekap Harian'),
+        makeSale(sampleProducts[6], 9, yesterday, 'Rekap Harian'),
+        makeSale(sampleProducts[2], 8, twoDaysAgo, 'Rekap Harian'),
+        makeSale(sampleProducts[5], 11, twoDaysAgo, 'Rekap Harian')
+      ];
+    }
+
+    function loadData() {
+      try {
+        const storedProducts = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        const storedSales = localStorage.getItem(STORAGE_KEYS.SALES);
+        const storedIsSample = localStorage.getItem(STORAGE_KEYS.IS_SAMPLE);
+
+        if (storedProducts === null && storedSales === null) {
+          products = getDefaultSampleProducts();
+          sales = getDefaultSampleSales(products);
+          isSampleData = true;
+          saveData();
+        } else {
+          products = storedProducts ? JSON.parse(storedProducts) : [];
+          sales = storedSales ? JSON.parse(storedSales) : [];
+          isSampleData = storedIsSample === 'true';
+        }
+      } catch (err) {
+        console.error('Gagal membaca localStorage:', err);
+        products = getDefaultSampleProducts();
+        sales = [];
+        isSampleData = false;
+      }
+      updateSampleBanner();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+        localStorage.setItem(STORAGE_KEYS.SALES, JSON.stringify(sales));
+        localStorage.setItem(STORAGE_KEYS.IS_SAMPLE, String(isSampleData));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+        showToast('Gagal menyimpan data ke browser.', 'error');
+      }
+      updateSampleBanner();
+    }
+
+    function updateSampleBanner() {
+      const banner = document.getElementById('sampleBanner');
+      if (isSampleData) {
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function confirmClearAllData() {
+      openConfirmModal(
+        'Hapus Data Contoh / Reset Semua Data?',
+        'Seluruh daftar menu dan riwayat transaksi penjualan saat ini akan dikosongkan. Anda dapat langsung meng-upload menu via CSV atau menambah menu restoran Anda sendiri.',
+        () => {
+          products = [];
+          sales = [];
+          pendingTally = {};
+          isSampleData = false;
+          cancelCSVPreview();
+          saveData();
+          refreshAllViews();
+          switchTab('menu');
+          showToast('Semua data berhasil direset. Silakan tambahkan atau import menu Anda!', 'info');
+        },
+        'Ya, Reset Semua'
+      );
+    }
+
+    // =========================================================================
+    // 4. NAVIGASI TAB
+    // =========================================================================
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      const tabs = ['dashboard', 'input', 'menu'];
+
+      tabs.forEach(t => {
+        const viewEl = document.getElementById(`view-${t}`);
+        const btnEl = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          viewEl.classList.remove('hidden');
+          btnEl.className = 'flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-xs';
+        } else {
+          viewEl.classList.add('hidden');
+          btnEl.className = 'flex-1 lg:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      updateStickyTallyVisibility();
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'input') {
+        renderQuickTapGrid();
+        populateFormProductDropdown();
+        renderRecentSales();
+      }
+      if (tabName === 'menu') renderMenuTable();
+    }
+
+    function updateStickyTallyVisibility() {
+      const stickyBar = document.getElementById('tallyStickyBar');
+      if (activeTab === 'input' && activeInputMode === 'quick') {
+        stickyBar.classList.remove('hidden');
+      } else {
+        stickyBar.classList.add('hidden');
+      }
+    }
+
+    function refreshAllViews() {
+      renderDashboard();
+      renderQuickTapGrid();
+      populateFormProductDropdown();
+      renderRecentSales();
+      renderMenuTable();
+    }
+
+    // =========================================================================
+    // 5. TAB 1: DASHBOARD & REKAP PENJUALAN
+    // =========================================================================
+
+    function setPeriod(period) {
+      activePeriod = period;
+      const customBox = document.getElementById('customDateRange');
+      if (period === 'custom') {
+        customBox.classList.remove('hidden');
+      } else {
+        customBox.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.period-btn').forEach(btn => {
+        if (btn.dataset.period === period) {
+          btn.className = 'period-btn px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl border transition-all bg-slate-900 text-white border-slate-900 shadow-xs';
+        } else {
+          btn.className = 'period-btn px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl border transition-all bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+        }
+      });
+
+      renderDashboard();
+    }
+
+    function setChartMetric(metric) {
+      chartMetric = metric;
+      const qtyBtn = document.getElementById('chartMetricQty');
+      const revBtn = document.getElementById('chartMetricRevenue');
+
+      if (metric === 'qty') {
+        qtyBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-xs';
+        revBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        revBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-xs';
+        qtyBtn.className = 'px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      }
+
+      renderDashboard();
+    }
+
+    function getFilteredSales() {
+      const today = getLocalDateISO(0);
+
+      if (activePeriod === 'today') {
+        return {
+          list: sales.filter(s => s.date === today),
+          label: `Hari Ini (${formatDateIndo(today)})`
+        };
+      }
+
+      if (activePeriod === '7days') {
+        const start = getLocalDateISO(-6);
+        return {
+          list: sales.filter(s => s.date >= start && s.date <= today),
+          label: `7 Hari Terakhir (${formatDateIndo(start)} – ${formatDateIndo(today)})`
+        };
+      }
+
+      if (activePeriod === 'month') {
+        const prefix = today.substring(0, 7);
+        return {
+          list: sales.filter(s => s.date.startsWith(prefix)),
+          label: 'Bulan Ini'
+        };
+      }
+
+      if (activePeriod === 'custom') {
+        const start = document.getElementById('filterStartDate').value;
+        const end = document.getElementById('filterEndDate').value;
+        const filtered = sales.filter(s => {
+          if (start && s.date < start) return false;
+          if (end && s.date > end) return false;
+          return true;
+        });
+        return {
+          list: filtered,
+          label: `${start ? formatDateIndo(start) : '...'} s/d ${end ? formatDateIndo(end) : '...'}`
+        };
+      }
+
+      return { list: [...sales], label: 'Semua Data' };
+    }
+
+    function aggregateSalesByProduct(filteredSales) {
+      const map = new Map();
+
+      filteredSales.forEach(sale => {
+        const key = sale.productId || `${sale.productName}_${sale.unitPrice}`;
+        if (!map.has(key)) {
+          const currentProd = products.find(p => p.id === sale.productId);
+          map.set(key, {
+            productId: sale.productId,
+            name: currentProd ? currentProd.name : sale.productName,
+            category: currentProd ? currentProd.category : sale.category,
+            unitPrice: sale.unitPrice,
+            qty: 0,
+            revenue: 0
+          });
+        }
+        const entry = map.get(key);
+        entry.qty += Number(sale.qty) || 0;
+        entry.revenue += Number(sale.total) || 0;
+      });
+
+      const arr = Array.from(map.values());
+      const grandTotalRevenue = arr.reduce((sum, item) => sum + item.revenue, 0);
+
+      return arr.map(item => ({
+        ...item,
+        contribution: grandTotalRevenue > 0 ? (item.revenue / grandTotalRevenue) * 100 : 0
+      }));
+    }
+
+    function renderDashboard() {
+      const { list: filteredSales, label } = getFilteredSales();
+      const aggregated = aggregateSalesByProduct(filteredSales);
+
+      const totalRevenue = filteredSales.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+      const totalQty = filteredSales.reduce((sum, s) => sum + (Number(s.qty) || 0), 0);
+      const totalEntries = filteredSales.length;
+
+      document.getElementById('kpiRevenue').textContent = formatRp(totalRevenue);
+      document.getElementById('kpiPeriodLabel').textContent = label;
+      document.getElementById('kpiTotalQty').textContent = totalQty.toLocaleString('id-ID');
+      document.getElementById('kpiTotalEntries').textContent = totalEntries.toLocaleString('id-ID');
+
+      if (aggregated.length > 0) {
+        const sortedByTop = [...aggregated].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue);
+        const top = sortedByTop[0];
+        document.getElementById('kpiTopProduct').textContent = top.name;
+        document.getElementById('kpiTopProductSub').textContent = `${top.qty} terjual • ${formatRp(top.revenue)}`;
+      } else {
+        document.getElementById('kpiTopProduct').textContent = '-';
+        document.getElementById('kpiTopProductSub').textContent = 'Belum ada penjualan';
+      }
+
+      renderTopProductsChart(aggregated);
+
+      const searchQuery = (document.getElementById('recapSearch').value || '').trim().toLowerCase();
+      const sortMode = document.getElementById('recapSort').value;
+
+      let tableData = aggregated.filter(item =>
+        item.name.toLowerCase().includes(searchQuery) ||
+        item.category.toLowerCase().includes(searchQuery)
+      );
+
+      if (sortMode === 'revenue_desc') {
+        tableData.sort((a, b) => b.revenue - a.revenue || b.qty - a.qty);
+      } else if (sortMode === 'qty_desc') {
+        tableData.sort((a, b) => b.qty - a.qty || b.revenue - a.revenue);
+      } else if (sortMode === 'name_asc') {
+        tableData.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+      }
+
+      renderRecapTable(tableData);
+    }
+
+    function renderTopProductsChart(aggregated) {
+      const emptyEl = document.getElementById('chartEmptyState');
+      const wrapperEl = document.getElementById('chartWrapper');
+
+      if (!aggregated.length) {
+        emptyEl.classList.remove('hidden');
+        wrapperEl.classList.add('hidden');
+        if (chartInstance) {
+          chartInstance.destroy();
+          chartInstance = null;
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapperEl.classList.remove('hidden');
+
+      const sorted = [...aggregated]
+        .sort((a, b) => chartMetric === 'qty' ? b.qty - a.qty : b.revenue - a.revenue)
+        .slice(0, 10);
+
+      const labels = sorted.map(item => item.name.length > 20 ? item.name.slice(0, 20) + '…' : item.name);
+      const dataValues = sorted.map(item => chartMetric === 'qty' ? item.qty : item.revenue);
+      const barColor = chartMetric === 'qty' ? '#059669' : '#0f172a';
+      const barHoverColor = chartMetric === 'qty' ? '#047857' : '#1e293b';
+
+      const ctx = document.getElementById('topProductsChart').getContext('2d');
+
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: chartMetric === 'qty' ? 'Jumlah Terjual (Qty)' : 'Total Omzet (Rp)',
+            data: dataValues,
+            backgroundColor: barColor,
+            hoverBackgroundColor: barHoverColor,
+            borderRadius: 8,
+            maxBarThickness: 44
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (context) => {
+                  const val = context.parsed.y;
+                  return chartMetric === 'qty'
+                    ? ` Terjual: ${val.toLocaleString('id-ID')} item`
+                    : ` Omzet: ${formatRp(val)}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#475569',
+                font: { size: 11, weight: '500' }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                color: '#64748b',
+                font: { size: 11 },
+                callback: (value) => {
+                  if (chartMetric === 'revenue') {
+                    if (value >= 1000000) return 'Rp ' + (value / 1000000).toFixed(1) + 'jt';
+                    if (value >= 1000) return 'Rp ' + (value / 1000).toFixed(0) + 'rb';
+                    return 'Rp ' + value;
+                  }
+                  return value;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderRecapTable(tableData) {
+      const tbody = document.getElementById('recapTableBody');
+      const tfoot = document.getElementById('recapTableFoot');
+
+      if (!tableData.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-12 text-center text-slate-400">
+              <p class="text-sm font-medium text-slate-500">Tidak ada data rekap untuk ditampilkan.</p>
+              <p class="text-xs text-slate-400 mt-1">Buka tab "Input Sales" untuk mulai mencatat penjualan.</p>
+            </td>
+          </tr>
+        `;
+        tfoot.classList.add('hidden');
+        return;
+      }
+
+      tbody.innerHTML = tableData.map(item => {
+        const pct = item.contribution.toFixed(1);
+        const avgPrice = item.qty > 0 ? Math.round(item.revenue / item.qty) : item.unitPrice;
+        return `
+          <tr class="hover:bg-slate-50/80 transition-colors">
+            <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
+            <td class="py-3.5 px-4">${getCategoryBadge(item.category)}</td>
+            <td class="py-3.5 px-4 text-right text-slate-600">${formatRp(avgPrice)}</td>
+            <td class="py-3.5 px-4 text-right font-bold text-slate-900">${item.qty.toLocaleString('id-ID')}</td>
+            <td class="py-3.5 px-4 text-right font-bold text-emerald-700">${formatRp(item.revenue)}</td>
+            <td class="py-3.5 px-5">
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 rounded-full" style="width: ${Math.min(100, item.contribution)}%"></div>
+                </div>
+                <span class="text-xs font-semibold text-slate-600 w-11 text-right">${pct}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const sumQty = tableData.reduce((s, i) => s + i.qty, 0);
+      const sumRev = tableData.reduce((s, i) => s + i.revenue, 0);
+      document.getElementById('footTotalQty').textContent = sumQty.toLocaleString('id-ID');
+      document.getElementById('footTotalRevenue').textContent = formatRp(sumRev);
+      tfoot.classList.remove('hidden');
+    }
+
+    function exportRecapCSV() {
+      const { list: filteredSales } = getFilteredSales();
+      const aggregated = aggregateSalesByProduct(filteredSales);
+
+      if (!aggregated.length) {
+        showToast('Tidak ada data penjualan pada periode ini untuk diekspor.', 'error');
+        return;
+      }
+
+      aggregated.sort((a, b) => b.revenue - a.revenue);
+
+      const csvEscape = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+      const headers = ['Produk', 'Kategori', 'Harga Satuan (Rp)', 'Terjual (Qty)', 'Total Omzet (Rp)', 'Kontribusi (%)'];
+      const rows = aggregated.map(item => {
+        const avgPrice = item.qty > 0 ? Math.round(item.revenue / item.qty) : item.unitPrice;
+        return [
+          csvEscape(item.name),
+          csvEscape(item.category),
+          avgPrice,
+          item.qty,
+          item.revenue,
+          item.contribution.toFixed(1) + '%'
+        ].join(',');
+      });
+
+      const totalQty = aggregated.reduce((s, i) => s + i.qty, 0);
+      const totalRev = aggregated.reduce((s, i) => s + i.revenue, 0);
+      rows.push([csvEscape('TOTAL KESELURUHAN'), '', '', totalQty, totalRev, '100.0%'].join(','));
+
+      downloadBlobCSV('\uFEFF' + [headers.join(','), ...rows].join('\n'), `Rekap_Penjualan_${activePeriod}_${getLocalDateISO(0)}.csv`);
+      showToast('File Rekap CSV berhasil diunduh!');
+    }
+
+    // =========================================================================
+    // 6. TAB 2: INPUT SALES (QUICK TAP & FORM + RIWAYAT)
+    // =========================================================================
+
+    function setInputMode(mode) {
+      activeInputMode = mode;
+      const quickContainer = document.getElementById('quickModeContainer');
+      const formContainer = document.getElementById('formModeContainer');
+      const btnQuick = document.getElementById('modeBtnQuick');
+      const btnForm = document.getElementById('modeBtnForm');
+
+      if (mode === 'quick') {
+        quickContainer.classList.remove('hidden');
+        formContainer.classList.add('hidden');
+        btnQuick.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-xs';
+        btnForm.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        quickContainer.classList.add('hidden');
+        formContainer.classList.remove('hidden');
+        btnForm.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all bg-white text-emerald-700 shadow-xs';
+        btnQuick.className = 'flex-1 sm:flex-none px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg transition-all text-slate-600 hover:text-slate-900';
+        populateFormProductDropdown();
+      }
+      updateStickyTallyVisibility();
+    }
+
+    function setQuickCategory(cat) {
+      quickCategory = cat;
+      document.querySelectorAll('.quick-cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all bg-emerald-600 text-white border-emerald-600';
+        } else {
+          btn.className = 'quick-cat-btn px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all bg-white text-slate-600 border-slate-300 hover:bg-slate-50';
+        }
+      });
+      renderQuickTapGrid();
+    }
+
+    function renderQuickTapGrid() {
+      const grid = document.getElementById('quickTapGrid');
+      const search = (document.getElementById('quickSearchInput').value || '').trim().toLowerCase();
+
+      if (!products.length) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-700">Belum ada menu produk.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Tambahkan daftar menu atau import via CSV terlebih dahulu.</p>
+            <button onclick="switchTab('menu')" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
+              + Kelola Menu
+            </button>
+          </div>
+        `;
+        updateTallyBar();
+        return;
+      }
+
+      const filtered = products.filter(p => {
+        const matchCat = quickCategory === 'Semua' || p.category === quickCategory;
+        const matchSearch = p.name.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="sm:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+            Menu tidak ditemukan untuk pencarian ini.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const qty = pendingTally[p.id] || 0;
+        const activeBorder = qty > 0 ? 'border-emerald-500 ring-2 ring-emerald-100 bg-emerald-50/30' : 'border-slate-200 bg-white';
+        return `
+          <div class="rounded-2xl border ${activeBorder} p-4 shadow-2xs transition-all flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                <p class="text-xs font-semibold text-emerald-700 mt-0.5">${formatRp(p.price)}</p>
+              </div>
+              ${getCategoryBadge(p.category)}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustTally('${p.id}', -1)"
+                  class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-base flex items-center justify-center transition-colors">
+                  −
+                </button>
+                <input type="number" min="0" value="${qty}" onchange="setTallyExact('${p.id}', this.value)"
+                  aria-label="Jumlah ${escapeHtml(p.name)}"
+                  class="w-14 h-9 text-center text-sm font-extrabold border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none bg-white" />
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="adjustTally('${p.id}', 1)"
+                  class="px-3.5 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs transition-colors">
+                  +1
+                </button>
+                <button type="button" onclick="adjustTally('${p.id}', 5)"
+                  class="px-3 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs transition-colors">
+                  +5
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateTallyBar();
+    }
+
+    function adjustTally(productId, delta) {
+      const current = pendingTally[productId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete pendingTally[productId];
+      } else {
+        pendingTally[productId] = next;
+      }
+      renderQuickTapGrid();
+    }
+
+    function setTallyExact(productId, val) {
+      const parsed = Math.max(0, parseInt(val, 10) || 0);
+      if (parsed === 0) {
+        delete pendingTally[productId];
+      } else {
+        pendingTally[productId] = parsed;
+      }
+      renderQuickTapGrid();
+    }
+
+    function updateTallyBar() {
+      let totalItems = 0;
+      let totalRevenue = 0;
+
+      Object.entries(pendingTally).forEach(([prodId, qty]) => {
+        const prod = products.find(p => p.id === prodId);
+        if (prod && qty > 0) {
+          totalItems += qty;
+          totalRevenue += prod.price * qty;
+        }
+      });
+
+      document.getElementById('tallyTotalItems').textContent = `${totalItems} item`;
+      document.getElementById('tallyTotalRevenue').textContent = formatRp(totalRevenue);
+
+      const hasPending = totalItems > 0;
+      document.getElementById('btnSaveTally').disabled = !hasPending;
+      document.getElementById('btnResetTally').disabled = !hasPending;
+    }
+
+    function resetTally() {
+      pendingTally = {};
+      renderQuickTapGrid();
+    }
+
+    function saveTallySales() {
+      const date = document.getElementById('salesDateInput').value || getLocalDateISO(0);
+      let savedCount = 0;
+
+      Object.entries(pendingTally).forEach(([prodId, qty]) => {
+        const prod = products.find(p => p.id === prodId);
+        if (prod && qty > 0) {
+          sales.unshift({
+            id: generateId('sale'),
+            date,
+            productId: prod.id,
+            productName: prod.name,
+            category: prod.category,
+            unitPrice: prod.price,
+            qty,
+            total: prod.price * qty,
+            note: 'Input Cepat',
+            createdAt: new Date().toISOString()
+          });
+          savedCount++;
+        }
+      });
+
+      if (savedCount > 0) {
+        pendingTally = {};
+        saveData();
+        renderQuickTapGrid();
+        renderRecentSales();
+        showToast(`${savedCount} produk berhasil disimpan ke rekap!`);
+      }
+    }
+
+    // --- Mode Input Form ---
+    function populateFormProductDropdown() {
+      const select = document.getElementById('formProductSelect');
+      if (!products.length) {
+        select.innerHTML = `<option value="">-- Belum ada menu (tambah di Kelola Menu) --</option>`;
+        updateFormSubtotalPreview();
+        return;
+      }
+
+      select.innerHTML = products.map(p =>
+        `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category)}) — ${formatRp(p.price)}</option>`
+      ).join('');
+      updateFormSubtotalPreview();
+    }
+
+    function updateFormSubtotalPreview() {
+      const prodId = document.getElementById('formProductSelect').value;
+      const qty = Math.max(0, parseInt(document.getElementById('formQtyInput').value, 10) || 0);
+      const prod = products.find(p => p.id === prodId);
+      const subtotal = prod ? prod.price * qty : 0;
+      document.getElementById('formSubtotalPreview').textContent = formatRp(subtotal);
+    }
+
+    document.getElementById('formProductSelect').addEventListener('change', updateFormSubtotalPreview);
+    document.getElementById('formQtyInput').addEventListener('input', updateFormSubtotalPreview);
+
+    function handleFormSaleSubmit(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('formProductSelect').value;
+      const qty = parseInt(document.getElementById('formQtyInput').value, 10);
+      const note = document.getElementById('formNoteInput').value.trim();
+      const date = document.getElementById('salesDateInput').value || getLocalDateISO(0);
+
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) {
+        showToast('Silakan pilih produk yang valid.', 'error');
+        return;
+      }
+      if (!qty || qty < 1) {
+        showToast('Jumlah terjual minimal 1.', 'error');
+        return;
+      }
+
+      sales.unshift({
+        id: generateId('sale'),
+        date,
+        productId: prod.id,
+        productName: prod.name,
+        category: prod.category,
+        unitPrice: prod.price,
+        qty,
+        total: prod.price * qty,
+        note,
+        createdAt: new Date().toISOString()
+      });
+
+      saveData();
+      document.getElementById('formQtyInput').value = 1;
+      document.getElementById('formNoteInput').value = '';
+      updateFormSubtotalPreview();
+      renderRecentSales();
+      showToast(`Berhasil menambahkan ${qty}x ${prod.name}`);
+    }
+
+    // --- Riwayat Input Harian ---
+    function renderRecentSales() {
+      const selectedDate = document.getElementById('salesDateInput').value || getLocalDateISO(0);
+      const listEl = document.getElementById('recentSalesList');
+      const dateLabel = document.getElementById('recentDateLabel');
+      const countBadge = document.getElementById('recentCountBadge');
+
+      dateLabel.textContent = formatDateIndo(selectedDate);
+
+      const dailySales = sales.filter(s => s.date === selectedDate);
+      countBadge.textContent = dailySales.length;
+
+      if (!dailySales.length) {
+        listEl.innerHTML = `
+          <div class="p-8 text-center text-slate-400">
+            <p class="text-sm font-medium text-slate-500">Belum ada input pada tanggal ini.</p>
+            <p class="text-xs mt-1">Mulai ketuk +1 di sebelah kiri untuk merekap nota.</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = dailySales.map(s => `
+        <div class="p-3.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="inline-flex items-center justify-center px-2 py-0.5 text-xs font-extrabold bg-emerald-100 text-emerald-800 rounded-md">
+                ${s.qty}x
+              </span>
+              <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(s.productName)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-slate-500">
+              <span class="font-semibold text-emerald-700">${formatRp(s.total)}</span>
+              ${s.note ? `<span>• ${escapeHtml(s.note)}</span>` : ''}
+            </div>
+          </div>
+
+          <button onclick="deleteSaleEntry('${s.id}')" title="Hapus / Undo"
+            class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function deleteSaleEntry(saleId) {
+      const target = sales.find(s => s.id === saleId);
+      if (!target) return;
+      sales = sales.filter(s => s.id !== saleId);
+      saveData();
+      renderRecentSales();
+      showToast(`Input "${target.qty}x ${target.productName}" dibatalkan (Undo).`, 'info');
+    }
+
+    // =========================================================================
+    // 7. TAB 3: KELOLA MENU (CRUD SATUAN & EXPORT MENU CSV)
+    // =========================================================================
+
+    function renderMenuTable() {
+      const tbody = document.getElementById('menuTableBody');
+      const countLabel = document.getElementById('menuCountLabel');
+      const search = (document.getElementById('menuSearchInput').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('menuFilterCategory').value;
+
+      countLabel.textContent = `${products.length} produk terdaftar`;
+
+      const filtered = products.filter(p => {
+        const matchCat = catFilter === 'Semua' || p.category === catFilter;
+        const matchSearch = p.name.toLowerCase().includes(search) || p.category.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" class="py-10 text-center text-slate-400 text-sm">
+              ${products.length === 0 ? 'Belum ada menu. Upload CSV di atas atau tambah menu satuan di sebelah kiri.' : 'Menu tidak ditemukan.'}
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3.5 px-5 font-semibold text-slate-900">${escapeHtml(p.name)}</td>
+          <td class="py-3.5 px-4">${getCategoryBadge(p.category)}</td>
+          <td class="py-3.5 px-4 text-right font-semibold text-slate-700">${formatRp(p.price)}</td>
+          <td class="py-3.5 px-5 text-right whitespace-nowrap">
+            <button onclick="editMenu('${p.id}')"
+              class="px-2.5 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-lg transition-colors mr-1">
+              Edit
+            </button>
+            <button onclick="confirmDeleteMenu('${p.id}')"
+              class="px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg transition-colors">
+              Hapus
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function handleMenuFormSubmit(e) {
+      e.preventDefault();
+      const id = document.getElementById('menuIdInput').value;
+      const name = document.getElementById('menuNameInput').value.trim();
+      const category = document.getElementById('menuCategoryInput').value;
+      const price = Math.max(0, parseInt(document.getElementById('menuPriceInput').value, 10) || 0);
+
+      if (!name) {
+        showToast('Nama produk wajib diisi.', 'error');
+        return;
+      }
+
+      if (id) {
+        const idx = products.findIndex(p => p.id === id);
+        if (idx !== -1) {
+          products[idx] = { ...products[idx], name, category, price };
+          showToast(`Menu "${name}" berhasil diperbarui!`);
+        }
+      } else {
+        products.push({
+          id: generateId('prod'),
+          name,
+          category,
+          price
+        });
+        showToast(`Menu "${name}" berhasil ditambahkan!`);
+      }
+
+      saveData();
+      resetMenuForm();
+      renderMenuTable();
+      populateFormProductDropdown();
+      renderQuickTapGrid();
+    }
+
+    function editMenu(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+
+      document.getElementById('menuIdInput').value = prod.id;
+      document.getElementById('menuNameInput').value = prod.name;
+      document.getElementById('menuCategoryInput').value = ['Makanan', 'Minuman', 'Lainnya'].includes(prod.category) ? prod.category : 'Lainnya';
+      document.getElementById('menuPriceInput').value = prod.price;
+
+      document.getElementById('menuFormTitle').textContent = 'Edit Menu';
+      document.getElementById('btnSubmitMenu').textContent = 'Simpan Perubahan';
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+      document.getElementById('menuNameInput').focus();
+    }
+
+    function resetMenuForm() {
+      document.getElementById('menuForm').reset();
+      document.getElementById('menuIdInput').value = '';
+      document.getElementById('menuFormTitle').textContent = 'Tambah Menu Satuan';
+      document.getElementById('btnSubmitMenu').textContent = 'Simpan Produk';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    function confirmDeleteMenu(id) {
+      const prod = products.find(p => p.id === id);
+      if (!prod) return;
+
+      openConfirmModal(
+        'Hapus Menu?',
+        `Apakah Anda yakin ingin menghapus "${prod.name}" dari daftar menu? Riwayat penjualan sebelumnya tetap tersimpan aman di laporan.`,
+        () => {
+          products = products.filter(p => p.id !== id);
+          delete pendingTally[id];
+          saveData();
+          renderMenuTable();
+          populateFormProductDropdown();
+          renderQuickTapGrid();
+          showToast(`Menu "${prod.name}" telah dihapus.`, 'info');
+        },
+        'Ya, Hapus'
+      );
+    }
+
+    function downloadBlobCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMenuCSV() {
+      if (!products.length) {
+        showToast('Daftar menu masih kosong.', 'error');
+        return;
+      }
+      const csvEscape = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+      const headers = ['nama', 'kategori', 'harga'];
+      const rows = products.map(p => [csvEscape(p.name), csvEscape(p.category), p.price].join(','));
+      downloadBlobCSV('\uFEFF' + [headers.join(','), ...rows].join('\n'), `Daftar_Menu_RekapResto_${getLocalDateISO(0)}.csv`);
+      showToast('Daftar menu berhasil diekspor ke CSV!');
+    }
+
+    // =========================================================================
+    // 8. FITUR BARU: IMPORT MENU VIA UPLOAD CSV (SMART PARSER & PREVIEW)
+    // =========================================================================
+
+    /**
+     * Mengunduh file template-menu-rekapresto.csv
+     */
+    function downloadMenuTemplateCSV() {
+      const templateLines = [
+        'nama,kategori,harga',
+        'Nasi Goreng Kampung,Makanan,25000',
+        'Es Teh Tarik,Minuman,10000',
+        'Tahu Crispy Pedas,Lainnya,14000'
+      ];
+      downloadBlobCSV('\uFEFF' + templateLines.join('\n'), 'template-menu-rekapresto.csv');
+      showToast('Template CSV berhasil diunduh!');
+    }
+
+    /**
+     * Setup Drag & Drop pada area upload CSV
+     */
+    function setupCSVDragAndDrop() {
+      const dropZone = document.getElementById('csvDropZone');
+
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.add('border-emerald-500', 'bg-emerald-50/70');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropZone.classList.remove('border-emerald-500', 'bg-emerald-50/70');
+        });
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer?.files;
+        if (files && files.length > 0) {
+          processCSVFile(files[0]);
+        }
+      });
+    }
+
+    function handleCSVFileSelected(e) {
+      const file = e.target.files?.[0];
+      if (file) {
+        processCSVFile(file);
+      }
+      // Reset input agar file yang sama bisa dipilih ulang jika perlu
+      e.target.value = '';
+    }
+
+    /**
+     * Membaca file CSV menggunakan FileReader
+     */
+    function processCSVFile(file) {
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (!['csv', 'txt'].includes(ext)) {
+        showToast('Format file harus .csv atau .txt', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const rawText = String(event.target.result || '');
+          parseAndPreviewCSV(rawText, file.name);
+        } catch (err) {
+          console.error('Error parsing CSV:', err);
+          showToast('Gagal membaca isi file CSV.', 'error');
+        }
+      };
+      reader.onerror = () => {
+        showToast('Terjadi kesalahan saat membaca file.', 'error');
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    /**
+     * Deteksi otomatis pemisah koma (,) atau titik koma (;) di luar tanda kutip
+     */
+    function detectCSVDelimiter(sampleLine) {
+      let commaCount = 0;
+      let semicolonCount = 0;
+      let inQuotes = false;
+
+      for (let i = 0; i < sampleLine.length; i++) {
+        const ch = sampleLine[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (!inQuotes) {
+          if (ch === ',') commaCount++;
+          if (ch === ';') semicolonCount++;
+        }
+      }
+      return semicolonCount > commaCount ? ';' : ',';
+    }
+
+    /**
+     * Memecah satu baris CSV dengan dukungan tanda kutip & escaped quotes ("")
+     */
+    function parseCSVLine(line, delimiter) {
+      const cells = [];
+      let current = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++; // lewati tanda kutip kedua
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          cells.push(current.trim());
+          current = '';
+        } else {
+          current += ch;
+        }
+      }
+      cells.push(current.trim());
+      return cells;
+    }
+
+    /**
+     * Membersihkan format harga ("Rp 25.000", "25,000", "25000", "Rp25.000,00") -> 25000
+     */
+    function cleanPriceValue(rawPrice) {
+      if (rawPrice == null) return NaN;
+      let str = String(rawPrice).trim();
+      if (!str) return NaN;
+
+      // Hapus prefix/suffix mata uang umum & spasi
+      str = str.replace(/rp\.?/gi, '')
+               .replace(/idr/gi, '')
+               .replace(/,-$/g, '')
+               .replace(/\/-$/g, '')
+               .replace(/\s+/g, '');
+
+      if (!str) return NaN;
+
+      // Tangani angka desimal di akhir (misal ",00" atau ".00")
+      if (/,\d{1,2}$/.test(str)) {
+        str = str.replace(/,\d{1,2}$/, '');
+      } else if (/\.\d{1,2}$/.test(str)) {
+        str = str.replace(/\.\d{1,2}$/, '');
+      }
+
+      // Hapus pemisah ribuan (. atau ,)
+      str = str.replace(/[.,]/g, '');
+
+      // Validasi hanya berisi digit non-negatif
+      if (!/^\d+$/.test(str)) return NaN;
+      return parseInt(str, 10);
+    }
+
+    /**
+     * Normalisasi nama kategori (kosong -> "Makanan")
+     */
+    function normalizeCategory(rawCat) {
+      const cleaned = String(rawCat || '').trim();
+      if (!cleaned) return 'Makanan';
+      const lower = cleaned.toLowerCase();
+      if (lower === 'makanan' || lower === 'food') return 'Makanan';
+      if (lower === 'minuman' || lower === 'drink' || lower === 'beverage') return 'Minuman';
+      if (lower === 'lainnya' || lower === 'other' || lower === 'snack' || lower === 'cemilan') return 'Lainnya';
+      // Kapitalisasi huruf pertama untuk kategori kustom
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+    }
+
+    /**
+     * Parser utama CSV -> membangun daftar preview & status validasi
+     */
+    function parseAndPreviewCSV(rawText, fileName) {
+      // Hapus UTF-8 BOM jika ada
+      const text = rawText.replace(/^\uFEFF/, '');
+      const lines = text.split(/\r?\n|\r/).filter(line => line.trim() !== '');
+
+      if (!lines.length) {
+        showToast('File CSV kosong.', 'error');
+        return;
+      }
+
+      const delimiter = detectCSVDelimiter(lines[0]);
+      const allRows = lines.map(line => parseCSVLine(line, delimiter));
+
+      // Deteksi Header secara fleksibel
+      const nameAliases = ['nama', 'name', 'produk', 'menu', 'nama produk', 'nama menu', 'product', 'item', 'nama_produk', 'nama_menu'];
+      const catAliases = ['kategori', 'category', 'jenis', 'tipe', 'type', 'kat'];
+      const priceAliases = ['harga', 'price', 'harga satuan', 'harga_satuan', 'tarif', 'nominal', 'harga (rp)', 'harga(rp)'];
+
+      const firstRowLower = allRows[0].map(c => c.toLowerCase().trim());
+      let nameIdx = firstRowLower.findIndex(c => nameAliases.includes(c));
+      let catIdx = firstRowLower.findIndex(c => catAliases.includes(c));
+      let priceIdx = firstRowLower.findIndex(c => priceAliases.includes(c));
+
+      const hasHeader = nameIdx !== -1 || priceIdx !== -1;
+      let startRowIndex = 0;
+
+      if (hasHeader) {
+        startRowIndex = 1;
+        // Fallback jika hanya sebagian header terdeteksi
+        if (nameIdx === -1) nameIdx = 0;
+        if (priceIdx === -1) priceIdx = catIdx === 1 ? 2 : 1;
+      } else {
+        // Tanpa header: urutan default (nama, kategori, harga)
+        nameIdx = 0;
+        catIdx = 1;
+        priceIdx = 2;
+      }
+
+      // Buat peta menu existing (case-insensitive)
+      const existingMap = new Map();
+      products.forEach(p => {
+        existingMap.set(p.name.trim().toLowerCase(), p);
+      });
+
+      const seenInFile = new Set();
+      csvParsedRows = [];
+
+      for (let i = startRowIndex; i < allRows.length; i++) {
+        const cols = allRows[i];
+        const rowNumber = i + 1;
+
+        // Jika baris hanya punya 2 kolom & tanpa header (misal: nama, harga)
+        let rawName = cols[nameIdx] ?? '';
+        let rawCat = catIdx !== -1 ? (cols[catIdx] ?? '') : '';
+        let rawPrice = cols[priceIdx] ?? '';
+
+        if (!hasHeader && cols.length === 2) {
+          rawName = cols[0] ?? '';
+          rawCat = '';
+          rawPrice = cols[1] ?? '';
+        }
+
+        const name = String(rawName).trim();
+        const category = normalizeCategory(rawCat);
+        const price = cleanPriceValue(rawPrice);
+
+        let status = 'valid';
+        let reason = 'Siap diimport';
+        let existingProductId = null;
+
+        if (!name) {
+          status = 'error';
+          reason = 'Nama menu kosong';
+        } else if (Number.isNaN(price) || price < 0) {
+          status = 'error';
+          reason = `Harga tidak valid ("${rawPrice || 'kosong'}")`;
+        } else {
+          const lowerName = name.toLowerCase();
+          if (existingMap.has(lowerName)) {
+            status = 'duplicate';
+            reason = 'Sudah ada di daftar menu';
+            existingProductId = existingMap.get(lowerName).id;
+          } else if (seenInFile.has(lowerName)) {
+            status = 'duplicate';
+            reason = 'Duplikat di dalam file CSV';
+          } else {
+            seenInFile.add(lowerName);
+          }
+        }
+
+        csvParsedRows.push({
+          rowNumber,
+          name,
+          category,
+          price: Number.isNaN(price) ? null : price,
+          status,
+          reason,
+          existingProductId
+        });
+      }
+
+      if (!csvParsedRows.length) {
+        showToast('Tidak ada baris data menu yang ditemukan di file CSV.', 'error');
+        return;
+      }
+
+      renderCSVPreview(fileName);
+    }
+
+    function renderCSVPreview(fileName) {
+      document.getElementById('csvFileName').textContent = fileName;
+
+      const validCount = csvParsedRows.filter(r => r.status === 'valid').length;
+      const dupCount = csvParsedRows.filter(r => r.status === 'duplicate').length;
+      const errCount = csvParsedRows.filter(r => r.status === 'error').length;
+
+      document.getElementById('csvCountValid').textContent = `${validCount} Valid`;
+      document.getElementById('csvCountDuplicate').textContent = `${dupCount} Duplikat`;
+      document.getElementById('csvCountError').textContent = `${errCount} Error`;
+
+      const tbody = document.getElementById('csvPreviewTableBody');
+      tbody.innerHTML = csvParsedRows.map(row => {
+        let statusBadge = '';
+        if (row.status === 'valid') {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Valid</span>`;
+        } else if (row.status === 'duplicate') {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800" title="${escapeHtml(row.reason)}">Duplikat</span>`;
+        } else {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">${escapeHtml(row.reason)}</span>`;
+        }
+
+        const rowBg = row.status === 'error' ? 'bg-rose-50/40' : row.status === 'duplicate' ? 'bg-amber-50/30' : '';
+        return `
+          <tr class="${rowBg}">
+            <td class="py-2.5 px-4 text-xs text-slate-500 font-mono">${row.rowNumber}</td>
+            <td class="py-2.5 px-4 font-semibold text-slate-900">${row.name ? escapeHtml(row.name) : '<span class="text-rose-500 italic">(kosong)</span>'}</td>
+            <td class="py-2.5 px-4">${getCategoryBadge(row.category)}</td>
+            <td class="py-2.5 px-4 text-right font-semibold ${row.price === null ? 'text-rose-600' : 'text-slate-700'}">
+              ${row.price === null ? '-' : formatRp(row.price)}
+            </td>
+            <td class="py-2.5 px-4">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('csvPreviewSection').classList.remove('hidden');
+      updateCSVImportButton();
+    }
+
+    function updateCSVImportButton() {
+      const mode = document.querySelector('input[name="csvDuplicateMode"]:checked')?.value || 'skip';
+      const validCount = csvParsedRows.filter(r => r.status === 'valid').length;
+      const dupCount = csvParsedRows.filter(r => r.status === 'duplicate').length;
+
+      const totalToProcess = mode === 'update' ? (validCount + dupCount) : validCount;
+      const btn = document.getElementById('btnConfirmCSVImport');
+      btn.textContent = `Import ${totalToProcess} Menu`;
+      btn.disabled = totalToProcess === 0;
+    }
+
+    function executeCSVImport() {
+      const mode = document.querySelector('input[name="csvDuplicateMode"]:checked')?.value || 'skip';
+      let addedCount = 0;
+      let updatedCount = 0;
+
+      csvParsedRows.forEach(row => {
+        if (row.status === 'error') return;
+
+        const lowerName = row.name.toLowerCase();
+        const existingIdx = products.findIndex(p => p.name.trim().toLowerCase() === lowerName);
+
+        if (existingIdx !== -1) {
+          if (mode === 'update') {
+            products[existingIdx] = {
+              ...products[existingIdx],
+              category: row.category,
+              price: row.price
+            };
+            updatedCount++;
+          }
+        } else {
+          products.push({
+            id: generateId('prod'),
+            name: row.name,
+            category: row.category,
+            price: row.price
+          });
+          addedCount++;
+        }
+      });
+
+      saveData();
+      cancelCSVPreview();
+      refreshAllViews();
+
+      const parts = [];
+      if (addedCount > 0) parts.push(`${addedCount} menu baru ditambahkan`);
+      if (updatedCount > 0) parts.push(`${updatedCount} menu diperbarui`);
+      showToast(parts.length ? `Import berhasil: ${parts.join(', ')}.` : 'Tidak ada menu yang diimport.', parts.length ? 'success' : 'info');
+    }
+
+    function cancelCSVPreview() {
+      csvParsedRows = [];
+      document.getElementById('csvPreviewSection').classList.add('hidden');
+      document.getElementById('csvPreviewTableBody').innerHTML = '';
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI APLIKASI
+    // =========================================================================
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = getLocalDateISO(0);
+      document.getElementById('salesDateInput').value = today;
+      document.getElementById('filterStartDate').value = getLocalDateISO(-6);
+      document.getElementById('filterEndDate').value = today;
+
+      loadData();
+      setupCSVDragAndDrop();
+      setPeriod('today');
+      setChartMetric('qty');
+      setInputMode('quick');
+      setQuickCategory('Semua');
+      switchTab('dashboard');
+    });
+  </script>
+</body>
+</html>
